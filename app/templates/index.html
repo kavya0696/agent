@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4edf7">
-<meta name="description" content="Nova AI — a calm, voice-first assistant for YouTube and Gmail.">
-<title>Nova AI — Your voice, your flow</title>
+<meta name="description" content="Voxora — a calm, voice-first assistant for YouTube and Gmail.">
+<title>Voxora — Your voice, your flow</title>
 <style>
 :root {
   --ink:#25212b; --muted:#8d8493; --purple:#a96be0; --purple-dark:#8750c5;
@@ -183,7 +183,7 @@ textarea.field{min-height:145px;resize:vertical;line-height:1.55}
 <body>
 <div class="app-shell">
   <aside class="sidebar">
-    <a class="brand" href="/"><span class="brand-mark">✦</span><span>Nova AI<small>YOUR VOICE ASSISTANT</small></span></a>
+    <a class="brand" href="/"><span class="brand-mark">✦</span><span>Voxora<small>YOUR VOICE ASSISTANT</small></span></a>
     <div class="side-caption">YOUR WORKSPACE</div>
     <button class="nav-item active" type="button"><span class="nav-icon">⌂</span> Assistant</button>
     <button class="nav-item" type="button" onclick="document.getElementById('typedCommand').focus()"><span class="nav-icon">＋</span> New command</button>
@@ -252,7 +252,7 @@ textarea.field{min-height:145px;resize:vertical;line-height:1.55}
         </div>
       </aside>
     </section>
-    <footer class="footer"><span>NOVA AI <b>✦</b></span><span>YOUR VOICE. YOUR FLOW.</span></footer>
+    <footer class="footer"><span>VOXORA <b>✦</b></span><span>YOUR VOICE. YOUR FLOW.</span></footer>
   </main>
 </div>
 <script>
@@ -560,7 +560,7 @@ if (!window.isSecureContext) {
     const command = (finalTranscript || interimTranscript || typedCommand.value).trim();
     if (command) {
       typedCommand.value = command;
-      setStatus("Command captured. Processing…", "Sending your command to Nova AI.");
+      setStatus("Command captured. Processing…", "Sending your command to Voxora.");
       processCommand(command);
     } else {
       setStatus("No speech detected. Tap the microphone and try again.");
@@ -572,7 +572,7 @@ if (!window.isSecureContext) {
 mic.addEventListener("click", startVoiceRecognition);
 
 window.addEventListener("error", (event) => {
-  console.error("Nova AI page error:", event.message, event.filename, event.lineno);
+  console.error("Voxora page error:", event.message, event.filename, event.lineno);
   setStatus("A page script error occurred. Open the browser console for details.", "Please share the first red error from Chrome DevTools Console.");
 });
 
