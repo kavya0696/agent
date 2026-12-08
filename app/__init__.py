@@ -47,7 +47,7 @@ def create_app():
 
         return jsonify({
             "status": "ok",
-            "service": "Voxora AI Agent"
+            "service": "VoxPilot AI Agent"
         })
 
 
