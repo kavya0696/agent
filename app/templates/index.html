@@ -1,906 +1,612 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
->
-
-<title>Nova AI</title>
-
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4edf7">
+<meta name="description" content="Nova AI — a calm, voice-first assistant for YouTube and Gmail.">
+<title>Nova AI — Your voice, your flow</title>
 <style>
-
+:root {
+  --ink:#25212b; --muted:#8d8493; --purple:#a96be0; --purple-dark:#8750c5;
+  --lavender:#eee4f6; --line:#eee8f0; --white:rgba(255,255,255,.88);
+  --shadow:0 24px 80px rgba(89,62,102,.13); --radius:24px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
-
-    margin:0;
-
-    height:100vh;
-
-    display:grid;
-
-    place-items:center;
-
-    background:#111;
-
-    color:white;
-
-    font-family:Arial;
+  margin:0;min-height:100vh;padding:34px;
+  color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:linear-gradient(125deg,#f8e8e5 0%,#f3eafa 48%,#e9e4f7 100%);
 }
-
-
-.card{
-
-    width:400px;
-
-    padding:25px;
-
-    text-align:center;
-
-    background:#222;
-
-    border:1px solid #444;
-
-    border-radius:10px;
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app-shell{
+  width:min(1280px,100%);min-height:calc(100vh - 68px);margin:0 auto;
+  display:grid;grid-template-columns:248px minmax(0,1fr);
+  overflow:hidden;border:1px solid rgba(255,255,255,.9);border-radius:32px;
+  background:rgba(255,255,255,.48);box-shadow:var(--shadow);backdrop-filter:blur(20px);
 }
-
-
-.mic{
-
-    width:75px;
-
-    height:75px;
-
-    border:0;
-
-    border-radius:50%;
-
-    font-size:30px;
-
-    cursor:pointer;
-
-    background:#eee;
+.sidebar{
+  display:flex;flex-direction:column;padding:30px 22px;
+  background:rgba(255,255,255,.56);border-right:1px solid rgba(221,211,228,.8);
 }
-
-
-.mic.listening{
-
-    background:#aaa;
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);font-size:19px;font-weight:750;letter-spacing:-.7px}
+.brand-mark{
+  width:40px;height:40px;display:grid;place-items:center;border-radius:14px;
+  color:white;font-size:19px;background:linear-gradient(145deg,#c58be9,#8650ca);
+  box-shadow:0 7px 18px rgba(155,99,205,.22)
 }
-
-
-.status{
-
-    margin:15px;
-
-    color:#aaa;
+.brand small{display:block;margin-top:3px;color:#9a8da1;font-size:9px;letter-spacing:1.8px;font-weight:700}
+.side-caption{margin:48px 0 13px 10px;color:#a69aa9;font-size:9px;font-weight:750;letter-spacing:1.8px}
+.nav-item{
+  display:flex;align-items:center;gap:12px;width:100%;margin:0 0 7px;padding:13px 14px;
+  color:#776e7d;text-align:left;font-size:13px;border:1px solid transparent;border-radius:14px;background:transparent;transition:.2s
 }
-
-
-.command{
-
-    margin:10px;
-
-    color:#ccc;
+.nav-item .nav-icon{width:20px;text-align:center;font-size:17px;color:#a78db7}
+.nav-item:hover,.nav-item.active{color:#6f3da0;background:#f1e7f8;border-color:#e9d9f3}
+.sidebar-spacer{flex:1}
+.tip-card{padding:17px;border:1px solid #eadff0;border-radius:18px;background:linear-gradient(145deg,#fff,#f7f0fa)}
+.tip-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:11px;background:#f0e4fa;color:#995fc7;margin-bottom:12px}
+.tip-card strong{font-size:12px}.tip-card p{margin:7px 0 0;color:#928798;font-size:11px;line-height:1.65}
+.sidebar-foot{margin:20px 0 0 3px;color:#a89baa;font-size:9px;letter-spacing:1.3px}
+.main{min-width:0;padding:30px 42px 24px;display:flex;flex-direction:column}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding-bottom:19px;border-bottom:1px solid rgba(217,205,224,.7)}
+.breadcrumb{font-size:12px;color:#9a8fa0}.breadcrumb strong{color:#514758;font-weight:650}.breadcrumb span{padding:0 8px;color:#c1b5c8}
+.online{display:flex;align-items:center;gap:8px;color:#8e8293;font-size:9px;font-weight:700;letter-spacing:1.2px}
+.online i{width:7px;height:7px;border-radius:50%;background:#91b5a0;box-shadow:0 0 0 4px rgba(145,181,160,.15)}
+.hero{padding:34px 0 18px}
+.eyebrow{display:flex;align-items:center;gap:9px;color:#a17bb4;font-size:9px;font-weight:800;letter-spacing:2px}
+.eyebrow:before{content:"";width:22px;height:1px;background:#bd91d3}
+h1{margin:13px 0 8px;font-size:clamp(31px,3.7vw,46px);line-height:1.1;letter-spacing:-2px;font-weight:730}
+h1 span{color:#a66acb}
+.hero-copy{margin:0;color:#928798;font-size:13px;line-height:1.7}
+.workspace{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(260px,.88fr);gap:19px;margin-top:19px;align-items:stretch}
+.command-card,.feature-card,.email-card{
+  min-width:0;border:1px solid rgba(255,255,255,.95);border-radius:var(--radius);
+  background:var(--white);box-shadow:0 10px 35px rgba(93,69,104,.07);padding:22px
 }
-
-
-.editor{
-
-    display:none;
-
-    margin-top:20px;
-
-    text-align:left;
+.card-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-heading strong{font-size:10px;letter-spacing:1.5px;color:#65586d}
+.card-heading span{font-size:9px;color:#ad9eb2;letter-spacing:1.2px}
+.mic-area{display:flex;flex-direction:column;align-items:center;padding:8px 0 18px}
+.mic-orb{
+  width:176px;height:176px;display:grid;place-items:center;position:relative;border-radius:50%;
+  background:
+   radial-gradient(circle at 32% 25%,rgba(255,255,255,.98),transparent 22%),
+   radial-gradient(circle at 65% 70%,rgba(194,134,234,.8),transparent 32%),
+   radial-gradient(circle at 35% 65%,rgba(128,91,211,.9),transparent 38%),
+   radial-gradient(circle at 50% 45%,#f5dffb 0%,#c99be9 40%,#9a67d0 70%,#7546ae 100%);
+  box-shadow:inset -15px -18px 28px rgba(92,54,147,.18),inset 12px 12px 24px rgba(255,255,255,.8),0 18px 40px rgba(161,108,199,.22)
 }
-
-
-.recipient{
-
-    color:#aaa;
-
-    font-size:13px;
+.mic-orb:before,.mic-orb:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.mic-orb:before{inset:-10px;border:1px solid rgba(176,139,198,.2)}
+.mic-orb:after{inset:-20px;border:1px solid rgba(176,139,198,.12)}
+.orb-gloss{position:absolute;inset:15px 23px 25px 18px;border-radius:50%;border:2px solid rgba(255,255,255,.42);transform:rotate(-28deg);filter:blur(.3px)}
+.mic-button{
+  position:relative;z-index:2;width:58px;height:58px;border:1px solid rgba(255,255,255,.7);
+  border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.88);
+  color:#8d55bf;font-size:22px;box-shadow:0 7px 20px rgba(93,56,127,.16);transition:transform .2s,background .2s
 }
-
-
-input,
-textarea{
-
-    width:100%;
-
-    margin:6px 0;
-
-    padding:10px;
-
-    box-sizing:border-box;
-
-    background:#111;
-
-    color:white;
-
-    border:1px solid #444;
-
-    border-radius:5px;
+.mic-button:hover{transform:scale(1.06);background:#fff}
+.mic-button.listening{background:#f0e4fa;color:#7842ad;animation:listenPulse 1.35s infinite}
+.mic-button:disabled{opacity:.45;cursor:not-allowed}
+@keyframes listenPulse{50%{box-shadow:0 0 0 11px rgba(171,116,211,.14),0 7px 20px rgba(93,56,127,.16)}}
+.status{min-height:18px;margin-top:20px;text-align:center;color:#64586b;font-size:12px;font-weight:600}
+.hint{margin-top:7px;text-align:center;color:#a69aa9;font-size:10px}
+.divider-label{display:flex;align-items:center;gap:12px;margin:0 0 11px;color:#a79aaa;font-size:9px;letter-spacing:1.3px}
+.divider-label:before,.divider-label:after{content:"";height:1px;flex:1;background:#eee7f0}
+.command-form{display:flex;gap:8px}
+.command-input,.field{
+  width:100%;min-width:0;padding:13px 14px;border:1px solid #ece4ef;border-radius:13px;
+  outline:none;background:#faf8fb;color:#403747;font-size:12px;transition:border .2s,box-shadow .2s
 }
-
-
-textarea{
-
-    height:130px;
-
-    resize:vertical;
+.command-input::placeholder,.field::placeholder{color:#b5aab9}
+.command-input:focus,.field:focus{border-color:#c29bd9;box-shadow:0 0 0 3px rgba(178,128,211,.1)}
+.submit-button,.open-button{
+  border:0;border-radius:13px;padding:0 17px;white-space:nowrap;
+  color:#fff;background:linear-gradient(135deg,#bd83e5,#9254cf);
+  box-shadow:0 7px 16px rgba(158,97,204,.2);font-size:11px;font-weight:700;transition:transform .2s,filter .2s
 }
-
-
-button.action{
-
-    padding:10px 14px;
-
-    margin-top:5px;
-
-    border:0;
-
-    border-radius:5px;
-
-    cursor:pointer;
+.submit-button:hover,.open-button:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.feature-card{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(250,245,252,.94))}
+.feature-top{color:#a27cb2;font-size:9px;font-weight:800;letter-spacing:1.6px}
+.feature-card h2{margin:15px 0 9px;font-size:23px;line-height:1.2;letter-spacing:-.8px}
+.feature-card p{margin:0;color:#988c9e;font-size:11px;line-height:1.7}
+.feature-illustration{height:130px;display:grid;place-items:center;margin:10px 0 6px}
+.feature-illustration .mini-orb{width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0%,#e8c9f7 24%,#b27bdd 55%,#8050bf 100%);box-shadow:inset -9px -12px 20px rgba(81,43,128,.2),0 13px 28px rgba(154,101,193,.18);position:relative}
+.mini-orb:after{content:"";position:absolute;inset:15px;border:1px solid rgba(255,255,255,.48);border-radius:50%;transform:rotate(35deg) scaleX(.7)}
+.examples{display:grid;gap:9px;margin-top:16px}
+.example{padding:12px 13px;border:1px solid #eee6f1;border-radius:13px;background:rgba(255,255,255,.72);color:#7f7386;font-size:10px;line-height:1.5}
+.example b{color:#5b4a65;font-size:10px;font-weight:750}
+.result-card{display:none;margin-top:17px;padding:16px;border:1px solid #eee4f2;border-radius:16px;background:#fbf8fc}
+.result-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.result-top strong{font-size:12px}.result-top span{font-size:9px;color:#8eaa99;letter-spacing:1px}
+.result-link{display:inline-flex;gap:7px;color:#8b50b9;text-decoration:none;font-size:11px;border-bottom:1px solid #c5a3d8;padding-bottom:3px}
+.email-card{display:none;margin-top:17px;background:#fff}
+.email-card h3{margin:0 0 6px;font-size:16px}.email-card .sub{margin:0 0 16px;color:#9b8fa0;font-size:11px}
+.recipient{margin-bottom:10px;color:#8f8195;font-size:10px}
+.field-label{display:block;margin:13px 0 7px;color:#9b829f;font-size:9px;letter-spacing:1.3px}
+textarea.field{min-height:145px;resize:vertical;line-height:1.55}
+.email-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.secondary-button{padding:10px 13px;border:1px solid #e8ddec;border-radius:11px;background:#fff;color:#806c89;font-size:10px}
+.secondary-button:hover{background:#f8f1fb}
+.footer{display:flex;justify-content:space-between;gap:10px;margin-top:auto;padding-top:24px;color:#a99cac;font-size:9px;letter-spacing:1.2px}
+.footer b{color:#a66acb}
+@media(max-width:900px){
+ body{padding:18px}.app-shell{grid-template-columns:1fr;min-height:calc(100vh - 36px)}
+ .sidebar{display:none}.main{padding:25px 28px 22px}
+ .workspace{grid-template-columns:minmax(0,1fr) minmax(230px,.8fr)}
 }
-
-
-.primary{
-
-    background:#666;
-
-    color:white;
+@media(max-width:650px){
+ body{padding:0;background:linear-gradient(145deg,#f8e8e5,#eee6f7 70%,#e8e4f7)}
+ .app-shell{width:100%;min-height:100vh;border:0;border-radius:0;display:block;background:rgba(255,255,255,.32)}
+ .main{padding:20px 18px 18px}.topbar{padding-bottom:15px}
+ .hero{padding:27px 2px 13px}h1{font-size:34px;letter-spacing:-1.5px}
+ .hero-copy{max-width:330px;font-size:12px}
+ .workspace{grid-template-columns:1fr;gap:14px;margin-top:13px}
+ .command-card,.feature-card,.email-card{padding:18px;border-radius:21px}
+ .mic-orb{width:154px;height:154px}.mic-area{padding:12px 0 17px}
+ .feature-card{min-height:0}.feature-illustration{height:95px}.feature-illustration .mini-orb{width:82px;height:82px}
+ .feature-card h2{font-size:20px}.examples{grid-template-columns:1fr 1fr;gap:8px}
+ .example{padding:10px;font-size:9px}
+ .command-form{flex-direction:column}.submit-button{min-height:44px}
+ .footer{padding-top:19px;font-size:8px}
 }
+@media(max-width:380px){.examples{grid-template-columns:1fr}.online{font-size:8px}.breadcrumb{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.recent-searches{margin-top:19px;padding-top:15px;border-top:1px solid #eee7f0}
+.recent-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.recent-heading strong{color:#8f8195;font-size:9px;letter-spacing:1.3px}
+.clear-recent{padding:4px 0;border:0;background:transparent;color:#a58caf;font-size:10px}
+.clear-recent:hover{color:#7546ae}
+.recent-list{display:flex;flex-wrap:wrap;gap:7px}
+.recent-item{max-width:100%;display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #eee6f1;border-radius:999px;background:rgba(255,255,255,.7);color:#76677e;font-size:10px;transition:background .2s,border-color .2s}
+.recent-item:hover{background:#f5edf9;border-color:#dfcce9}
+.recent-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.recent-empty{color:#b0a4b4;font-size:10px}
+@media(max-width:650px){.recent-item span{max-width:210px}}
 
+/* Recent searches live in the workspace sidebar, beneath New command. */
+.sidebar-recents{margin:22px 0 0 10px;min-width:0}
+.recent-side-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;color:#a69aa9;font-size:9px;font-weight:750;letter-spacing:1.45px}
+.recent-side-heading .clear-recent{font-size:9px;letter-spacing:0}
+.recent-list{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0}
+.recent-item{width:100%;max-width:100%;justify-content:flex-start;gap:9px;padding:9px 10px;border:1px solid transparent;border-radius:11px;background:transparent;color:#817588;text-align:left;font-size:11px}
+.recent-item:hover{background:#f1e7f8;border-color:#e9d9f3}
+.recent-item span{max-width:155px}
+.recent-item span:first-child{flex:0 0 15px;color:#a78db7;text-align:center}
+.recent-empty{display:block;padding:5px 2px;color:#b0a4b4;font-size:10px;line-height:1.5}
+@media(max-width:900px){.sidebar-recents{margin-top:20px}}
 </style>
-
 </head>
-
-
 <body>
-
-
-<div class="card">
-
-
-<h2>Nova AI</h2>
-
-
-<p>
-    Say a song name or create an email
-</p>
-
-
-<button
-    id="mic"
-    class="mic"
->
-    🎙️
-</button>
-
-
-<div
-    id="status"
-    class="status"
->
-    Tap microphone
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/"><span class="brand-mark">✦</span><span>Nova AI<small>YOUR VOICE ASSISTANT</small></span></a>
+    <div class="side-caption">YOUR WORKSPACE</div>
+    <button class="nav-item active" type="button"><span class="nav-icon">⌂</span> Assistant</button>
+    <button class="nav-item" type="button" onclick="document.getElementById('typedCommand').focus()"><span class="nav-icon">＋</span> New command</button>
+    <section class="sidebar-recents" aria-label="Recent YouTube searches">
+      <div class="recent-side-heading">
+        <span>RECENT SEARCHES</span>
+        <button class="clear-recent" id="clearRecent" type="button" aria-label="Clear recent searches">Clear</button>
+      </div>
+      <div class="recent-list" id="recentList">
+        <span class="recent-empty">Your searches will appear here.</span>
+      </div>
+    </section>
+    <div class="sidebar-spacer"></div>
+    <div class="tip-card"><div class="tip-icon">✧</div><strong>A little more hands-free.</strong><p>Find your next song or prepare a thoughtful email with one simple voice command.</p></div>
+    <div class="sidebar-foot">SIMPLE COMMANDS · SMOOTHER DAYS</div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <strong>Assistant</strong></div><div class="online"><i></i> READY WHEN YOU ARE</div></header>
+    <section class="hero">
+      <div class="eyebrow">YOUR PERSONAL VOICE ASSISTANT</div>
+      <h1>Good things happen<br>when you <span>just speak.</span></h1>
+      <p class="hero-copy">A calmer way to play what you love and get everyday tasks done.</p>
+    </section>
+    <section class="workspace">
+      <div class="command-card">
+        <div class="card-heading"><strong>VOICE ASSISTANT</strong><span>VOICE · TEXT</span></div>
+        <div class="mic-area">
+          <div class="mic-orb"><span class="orb-gloss"></span><button id="mic" class="mic-button" type="button" aria-label="Start voice command" aria-pressed="false">🎙</button></div>
+          <div id="status" class="status" role="status" aria-live="polite">Tap the microphone and say hello</div>
+          <div class="hint" id="voiceHint">Allow microphone access when your browser asks</div>
+        </div>
+        <div class="divider-label">OR TYPE YOUR COMMAND</div>
+        <form class="command-form" id="commandForm">
+          <input class="command-input" id="typedCommand" type="text" maxlength="300" placeholder="Try “Play my favourite song”" autocomplete="off" aria-label="Type your command">
+          <button class="submit-button" type="submit">Send command&nbsp; ↗</button>
+        </form>
+        <div class="result-card" id="youtubeResult">
+          <div class="result-top"><strong>YouTube command received</strong><span>READY TO PLAY</span></div>
+          <p style="font-size:11px;color:#9b8fa0;margin:0 0 12px">Voice2Tube will take you directly to the matching YouTube video.</p>
+          <a class="result-link" id="youtubeLink" href="#" target="_blank" rel="noopener noreferrer">Open YouTube video ↗</a>
+        </div>
+        <div class="email-card" id="editor">
+          <h3>Your email is ready</h3>
+          <p class="sub">Review the draft, make any edits, then open it in Gmail.</p>
+          <div class="recipient" id="recipient"></div>
+          <label class="field-label" for="subject">SUBJECT</label>
+          <input class="field" id="subject" placeholder="Email subject">
+          <label class="field-label" for="body">MESSAGE</label>
+          <textarea class="field" id="body" placeholder="Email body"></textarea>
+          <div class="email-actions">
+            <button id="open" class="open-button" type="button">Open in Gmail ↗</button>
+            <button id="regen" class="secondary-button" type="button">Keep editing</button>
+          </div>
+        </div>
+      </div>
+      <aside class="feature-card">
+        <div>
+          <div class="feature-top">MADE FOR EVERYDAY MOMENTS</div>
+          <h2>One assistant.<br>Two simple ways to help.</h2>
+          <p>Talk naturally or type a quick command. Voice2Tube takes care of the next step.</p>
+          <div class="feature-illustration"><div class="mini-orb"></div></div>
+        </div>
+        <div class="examples">
+          <div class="example"><b>♫ &nbsp;YouTube</b><br>“Play a song” or “Play Believer”</div>
+          <div class="example"><b>✉ &nbsp;Gmail</b><br>“Create an email to my professor about an assignment extension”</div>
+        </div>
+      </aside>
+    </section>
+    <footer class="footer"><span>NOVA AI <b>✦</b></span><span>YOUR VOICE. YOUR FLOW.</span></footer>
+  </main>
 </div>
-
-
-<div
-    id="command"
-    class="command"
-></div>
-
-
-
-<!-- Gmail Editor -->
-
-<div
-    id="editor"
-    class="editor"
->
-
-
-    <div
-        id="recipient"
-        class="recipient"
-    ></div>
-
-
-    <input
-        id="subject"
-        placeholder="Email subject"
-    >
-
-
-    <textarea
-        id="body"
-        placeholder="Email body"
-    ></textarea>
-
-
-    <button
-        id="open"
-        class="action primary"
-    >
-        Open in Gmail
-    </button>
-
-
-    <button
-        id="regen"
-        class="action"
-    >
-        Regenerate
-    </button>
-
-
-</div>
-
-
-</div>
-
-
-
 <script>
+"use strict";
 
+const $ = (id) => document.getElementById(id);
+const mic = $("mic");
+const status = $("status");
+const editor = $("editor");
+const recipient = $("recipient");
+const subject = $("subject");
+const body = $("body");
+const typedCommand = $("typedCommand");
+const youtubeResult = $("youtubeResult");
+const youtubeLink = $("youtubeLink");
+const voiceHint = $("voiceHint");
 
-// --------------------------------------------------
-// DOM REFERENCES
-// --------------------------------------------------
+const SpeechRecognitionAPI =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
 
-const $ =
-    id => document.getElementById(id);
-
-
-const mic =
-    $("mic");
-
-
-const status =
-    $("status");
-
-
-const commandBox =
-    $("command");
-
-
-const editor =
-    $("editor");
-
-
-const recipient =
-    $("recipient");
-
-
-const subject =
-    $("subject");
-
-
-const body =
-    $("body");
-
-
-
-// --------------------------------------------------
-// SPEECH RECOGNITION
-// --------------------------------------------------
-
-const SR =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-
-let recognition;
-
+let recognition = null;
 let listening = false;
-
-
-
-// --------------------------------------------------
-// COMMAND STATE
-// --------------------------------------------------
-
-let lastCommand = "";
-
-
-// Prevent duplicate email generation
-
-let emailGenerated = false;
-
-
-// Prevent multiple requests at the same time
-
+let finalTranscript = "";
+let interimTranscript = "";
+let recognitionFailed = false;
 let generatingEmail = false;
-
-
-// YouTube tab
-
-let youtubeTab = null;
-
-
-
-// --------------------------------------------------
-// SPEECH RECOGNITION SETUP
-// --------------------------------------------------
-
-if(!SR){
-
-    status.textContent =
-        "Speech recognition unavailable";
-
-    mic.disabled = true;
-
-}
-else{
-
-    recognition =
-        new SR();
-
-
-    recognition.lang =
-        "en-US";
-
-
-    recognition.continuous =
-        false;
-
-
-    recognition.interimResults =
-        false;
-
-
-
-    recognition.onstart = () => {
-
-        listening = true;
-
-        mic.classList.add(
-            "listening"
-        );
-
-        status.textContent =
-            "Listening...";
-
-    };
-
-
-
-    recognition.onend = () => {
-
-        listening = false;
-
-        mic.classList.remove(
-            "listening"
-        );
-
-    };
-
-
-
-    recognition.onerror = e => {
-
-        listening = false;
-
-        mic.classList.remove(
-            "listening"
-        );
-
-        status.textContent =
-            "Voice error: " +
-            e.error;
-
-    };
-
-
-
-    recognition.onresult = e => {
-
-        const text =
-            e.results[0][0]
-            .transcript
-            .trim();
-
-
-        if(!text){
-
-            status.textContent =
-                "No command detected";
-
-            return;
-
-        }
-
-
-        lastCommand =
-            text;
-
-
-        commandBox.textContent =
-            text;
-
-
-        processCommand(
-            text
-        );
-
-    };
-
-
-
-    mic.onclick = () => {
-
-        if(listening)
-            return;
-
-
-        try{
-
-            recognition.start();
-
-        }
-        catch(e){
-
-            console.log(e);
-
-        }
-
-    };
-
-}
-
-
-
-// --------------------------------------------------
-// GMAIL KEYWORD DETECTION
-// --------------------------------------------------
-//
-// Gmail requires BOTH:
-//
-// create
-// email
-//
-// Examples:
-//
-// "create email for my boss"
-// "create an email for my manager"
-//
-// --------------------------------------------------
-
-function isGmail(command){
-
-    const hasCreate =
-        /\bcreate\b/i.test(command);
-
-
-    const hasEmail =
-        /\bemail\b/i.test(command);
-
-
-    return (
-        hasCreate &&
-        hasEmail
-    );
-
-}
-
-
-
-// --------------------------------------------------
-// YOUTUBE KEYWORD DETECTION
-// --------------------------------------------------
-//
-// YouTube requires:
-//
-// play
-//
-// OR
-//
-// song
-//
-// Examples:
-//
-// "play believer"
-// "play a song"
-// "song believer"
-//
-// --------------------------------------------------
-
-function isYouTube(command){
-
-    return (
-        /\bplay\b/i.test(command) ||
-        /\bsong\b/i.test(command)
-    );
-
-}
-
-
-
-// --------------------------------------------------
-// MAIN COMMAND PROCESSOR
-// --------------------------------------------------
-
-async function processCommand(command){
-
-
-    // ----------------------------------------------
-    // CHECK COMMAND TYPE
-    // ----------------------------------------------
-
-    const gmail =
-        isGmail(command);
-
-
-    const youtube =
-        isYouTube(command);
-
-
-
-    // ----------------------------------------------
-    // GMAIL COMMAND
-    // ----------------------------------------------
-
-    if(gmail){
-
-        // Prevent duplicate generation
-
-        if(generatingEmail){
-
-            status.textContent =
-                "Email is already being generated...";
-
-            return;
-
-        }
-
-
-        // Prevent the same command from generating
-        // another email
-
-        if(
-            emailGenerated &&
-            command === lastCommand
-        ){
-
-            status.textContent =
-                "Email already generated.";
-
-            return;
-
-        }
-
-
-        generatingEmail = true;
-
-
-        status.textContent =
-            "Generating email...";
-
-
-        try{
-
-
-            const response =
-                await fetch(
-                    "/agent",
-                    {
-
-                        method:"POST",
-
-                        headers:{
-                            "Content-Type":
-                                "application/json"
-                        },
-
-                        body:
-                            JSON.stringify({
-                                command:command
-                            })
-
-                    }
-                );
-
-
-
-            const data =
-                await response.json();
-
-
-
-            if(
-                !response.ok ||
-                !data.success
-            ){
-
-                throw Error(
-                    data.message ||
-                    "Email request failed"
-                );
-
-            }
-
-
-
-            // Show ONE generated email
-
-            showEmail(
-                data
-            );
-
-
-            emailGenerated = true;
-
-
-        }
-        catch(error){
-
-            console.error(
-                error
-            );
-
-
-            status.textContent =
-                error.message ||
-                "Email generation failed";
-
-        }
-        finally{
-
-            generatingEmail = false;
-
-        }
-
-
-        return;
-
-    }
-
-
-
-    // ----------------------------------------------
-    // YOUTUBE COMMAND
-    // ----------------------------------------------
-
-    else if(youtube){
-
-        status.textContent =
-            "Finding song...";
-
-
-        try{
-
-
-            const response =
-                await fetch(
-                    "/youtube/play",
-                    {
-
-                        method:"POST",
-
-                        headers:{
-                            "Content-Type":
-                                "application/json"
-                        },
-
-                        body:
-                            JSON.stringify({
-                                command:command
-                            })
-
-                    }
-                );
-
-
-
-            const data =
-                await response.json();
-
-
-
-            if(
-                !response.ok ||
-                !data.success
-            ){
-
-                throw Error(
-                    data.message ||
-                    "YouTube request failed"
-                );
-
-            }
-
-
-
-            playYouTube(
-                data
-            );
-
-
-        }
-        catch(error){
-
-            console.error(
-                error
-            );
-
-
-            status.textContent =
-                error.message ||
-                "YouTube request failed";
-
-        }
-
-
-        return;
-
-    }
-
-
-
-    // ----------------------------------------------
-    // UNKNOWN COMMAND
-    // ----------------------------------------------
-
-    else{
-
-        status.textContent =
-            "Please say 'create email' or 'play song'.";
-
-        return;
-
-    }
-
-}
-
-
-
-// --------------------------------------------------
-// SHOW GENERATED EMAIL
-// --------------------------------------------------
-
-function showEmail(data){
-
-
-    recipient.dataset.email =
-        data.recipient || "";
-
-
-    recipient.textContent =
-        data.recipient
-        ? "To: " + data.recipient
-        : "Recipient not specified";
-
-
-    subject.value =
-        data.subject || "";
-
-
-    body.value =
-        data.body || "";
-
-
-    editor.style.display =
-        "block";
-
-
-    status.textContent =
-        "Email ready. Review or edit it.";
-
-}
-
-
-
-// --------------------------------------------------
-// OPEN GMAIL
-// --------------------------------------------------
-
-$("open").onclick = () => {
-
-
-    const url =
-        "https://mail.google.com/mail/u/0/?" +
-
-        new URLSearchParams({
-
-            view:"cm",
-
-            fs:"1",
-
-            to:
-                recipient.dataset.email || "",
-
-            su:
-                subject.value,
-
-            body:
-                body.value
-
-        });
-
-
-
-    const win =
-        window.open(
-            url,
-            "NovaGmail"
-        );
-
-
-
-    if(!win){
-
-        status.textContent =
-            "Please allow popups for this site.";
-
-    }
-
+let emailGenerated = false;
+let lastGeneratedEmailCommand = "";
+
+const speechErrors = {
+  "not-allowed": "Microphone permission is blocked. Allow microphone access for this site in your browser settings, then reload.",
+  "service-not-allowed": "Your browser blocked its speech service. Try the latest Chrome or Edge and check your internet connection.",
+  "audio-capture": "No working microphone was detected. Check Windows microphone settings and your selected input device.",
+  "network": "The browser speech service could not connect. Check your internet connection, VPN, or firewall.",
+  "no-speech": "No speech was detected. Move closer to the microphone and try again.",
+  "language-not-supported": "The selected recognition language is unavailable. Try changing the browser language or using Chrome.",
+  "aborted": "Voice recognition was stopped."
 };
 
 
+const RECENT_SEARCHES_KEY = "voice2tube_recent_searches";
+const MAX_RECENT_SEARCHES = 6;
 
-// --------------------------------------------------
-// REGENERATE BUTTON
-// --------------------------------------------------
-//
-// No automatic second generation.
-//
-// Clicking this button also does NOT call /agent.
-// --------------------------------------------------
+function readRecentSearches() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RECENT_SEARCHES_KEY) || "[]");
+    return Array.isArray(saved)
+      ? saved.filter((item) => typeof item === "string").slice(0, MAX_RECENT_SEARCHES)
+      : [];
+  } catch (error) {
+    console.warn("Could not read recent searches:", error);
+    return [];
+  }
+}
 
-$("regen").onclick = () => {
+function renderRecentSearches() {
+  const list = $("recentList");
+  if (!list) return;
+  const searches = readRecentSearches();
+  list.replaceChildren();
 
-    status.textContent =
-        "Email already generated. Edit the existing email.";
+  if (!searches.length) {
+    const empty = document.createElement("span");
+    empty.className = "recent-empty";
+    empty.textContent = "Your recent YouTube searches will appear here.";
+    list.appendChild(empty);
+    return;
+  }
 
-};
+  searches.forEach((query) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "recent-item";
+    button.title = "Search again: " + query;
+    const icon = document.createElement("span");
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "↻";
+    const label = document.createElement("span");
+    label.textContent = query;
+    button.append(icon, label);
+    button.addEventListener("click", () => {
+      typedCommand.value = query;
+      processCommand(query);
+    });
+    list.appendChild(button);
+  });
+}
 
+function saveRecentSearch(query) {
+  const cleanQuery = query.trim();
+  if (!cleanQuery || isGmail(cleanQuery)) return;
+  try {
+    const searches = readRecentSearches().filter(
+      (item) => item.toLowerCase() !== cleanQuery.toLowerCase()
+    );
+    searches.unshift(cleanQuery);
+    localStorage.setItem(
+      RECENT_SEARCHES_KEY,
+      JSON.stringify(searches.slice(0, MAX_RECENT_SEARCHES))
+    );
+    renderRecentSearches();
+  } catch (error) {
+    console.warn("Could not save recent search:", error);
+  }
+}
 
+function setListening(active) {
+  listening = active;
+  mic.classList.toggle("listening", active);
+  mic.textContent = active ? "■" : "🎙";
+  mic.setAttribute("aria-label", active ? "Stop voice command" : "Start voice command");
+  mic.setAttribute("aria-pressed", String(active));
+}
 
-// --------------------------------------------------
-// YOUTUBE PLAYBACK
-// --------------------------------------------------
+function setStatus(message, hint) {
+  status.textContent = message;
+  if (hint) voiceHint.textContent = hint;
+}
 
-function playYouTube(data){
+function isGmail(command) {
+  return /\b(gmail|e-?mail|mail)\b/i.test(command);
+}
 
+async function processCommand(command) {
+  const cleanCommand = command.trim();
+  if (!cleanCommand) {
+    setStatus("I didn't receive a command. Please try again or type below.");
+    return;
+  }
 
-    if(
-        !youtubeTab ||
-        youtubeTab.closed
-    ){
-
-        youtubeTab =
-            window.open(
-                data.url,
-                "NovaYouTube"
-            );
-
+  if (isGmail(cleanCommand)) {
+    if (generatingEmail) {
+      setStatus("Your email is already being generated…");
+      return;
     }
-    else{
-
-        youtubeTab.location.href =
-            data.url;
-
-        youtubeTab.focus();
-
+    if (emailGenerated && cleanCommand === lastGeneratedEmailCommand) {
+      setStatus("This email draft is already ready. You can edit it below.");
+      editor.scrollIntoView({behavior: "smooth", block: "nearest"});
+      return;
     }
 
+    generatingEmail = true;
+    youtubeResult.style.display = "none";
+    setStatus("Creating your email…", "Please wait while your email draft is prepared.");
+    try {
+      const response = await fetch("/agent", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({command: cleanCommand})
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "The email request failed.");
+      }
+      showEmail(data);
+      emailGenerated = true;
+      lastGeneratedEmailCommand = cleanCommand;
+    } catch (error) {
+      console.error("Email request failed:", error);
+      setStatus(error.message || "Email generation failed. Please try again.");
+    } finally {
+      generatingEmail = false;
+    }
+    return;
+  }
 
-    status.textContent =
-        "Playing";
+  editor.style.display = "none";
+  setStatus("Finding your video…", "Searching YouTube. This may take a few seconds.");
+  try {
+    const response = await fetch("/youtube/play", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({command: cleanCommand})
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "YouTube could not find a matching video.");
+    }
+    saveRecentSearch(cleanCommand);
+    showYouTubeResult(data);
+  } catch (error) {
+    console.error("YouTube request failed:", error);
+    setStatus(error.message || "YouTube search failed. Please try again.");
+  }
+}
+
+function showEmail(data) {
+  recipient.dataset.email = data.recipient || "";
+  recipient.textContent = data.recipient ? "TO: " + data.recipient : "Recipient not specified";
+  subject.value = data.subject || "";
+  body.value = data.body || "";
+  editor.style.display = "block";
+  setStatus("Your email draft is ready. Review it before opening Gmail.");
+  editor.scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+
+function showYouTubeResult(data) {
+  // Convert the backend's autoplay embed URL into a normal YouTube watch URL.
+  let watchUrl = data.url;
+  try {
+    const parsed = new URL(data.url);
+    const videoId = parsed.pathname.split("/").filter(Boolean).pop();
+    if (videoId) {
+      watchUrl = "https://www.youtube.com/watch?v=" + encodeURIComponent(videoId) + "&autoplay=1";
+    }
+  } catch (error) {
+    console.warn("Could not convert YouTube URL:", error);
+  }
+
+  // Navigate this tab instead of opening a blank popup. This avoids Chrome
+  // blocking a new tab after the asynchronous YouTube search has completed.
+  youtubeLink.href = watchUrl;
+  setStatus("Opening YouTube and starting your video…", "Redirecting to the matching YouTube video.");
+  window.location.assign(watchUrl);
+}
+
+function startVoiceRecognition() {
+  setStatus("Microphone button clicked. Checking voice recognition…");
+  if (!window.isSecureContext) {
+    setStatus("Microphone access requires HTTPS or localhost.", "Open the HTTPS Render website or http://127.0.0.1:5000.");
+    return;
+  }
+  if (!recognition) {
+    setStatus("Chrome has not exposed its speech-recognition service on this page.", "Use the latest Chrome, allow microphone access, and try the local Flask address or HTTPS deployment. You can type a command meanwhile.");
+    return;
+  }
+
+  if (listening) {
+    recognition.stop();
+    return;
+  }
+
+  finalTranscript = "";
+  interimTranscript = "";
+  recognitionFailed = false;
+  typedCommand.value = "";
+  setStatus("Starting microphone…", "If your browser asks, choose Allow.");
+
+  try {
+    recognition.start();
+  } catch (error) {
+    console.error("Could not start speech recognition:", error);
+    setListening(false);
+    setStatus(
+      error.name === "InvalidStateError"
+        ? "Voice recognition is already starting. Wait a moment and try again."
+        : "The microphone could not start. Reload the page and check browser microphone permissions."
+    );
+  }
+}
+
+if (!window.isSecureContext) {
+  setStatus("Microphone access requires HTTPS or localhost.", "Open the HTTPS Render website or http://127.0.0.1:5000.");
+} else if (!SpeechRecognitionAPI) {
+  setStatus("Speech recognition is unavailable in this Chrome session.", "The microphone button will explain the issue when clicked. You can still type commands.");
+} else {
+  recognition = new SpeechRecognitionAPI();
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    setListening(true);
+    setStatus("Listening… speak now.", "Speak clearly, then pause briefly when you finish.");
+  };
+
+  recognition.onresult = (event) => {
+    interimTranscript = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const text = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        finalTranscript += text + " ";
+      } else {
+        interimTranscript += text;
+      }
+    }
+
+    const currentText = (finalTranscript + interimTranscript).trim();
+    if (currentText) {
+      typedCommand.value = currentText;
+      setStatus(
+        interimTranscript ? "Hearing: " + interimTranscript : "Command captured. Finishing…",
+        "Your recognized words will be sent when you finish speaking."
+      );
+    }
+  };
+
+  recognition.onerror = (event) => {
+    recognitionFailed = true;
+    setListening(false);
+    const message = speechErrors[event.error] || ("Speech recognition error: " + event.error);
+    setStatus(message, "You can type a command below. If this repeats, check Chrome/Edge microphone and internet settings.");
+    console.error("Speech recognition error:", event.error, event.message || "");
+  };
+
+  recognition.onnomatch = () => {
+    setStatus("I couldn't understand that. Please speak again or type your command.");
+  };
+
+  recognition.onend = () => {
+    setListening(false);
+    if (recognitionFailed) return;
+
+    const command = (finalTranscript || interimTranscript || typedCommand.value).trim();
+    if (command) {
+      typedCommand.value = command;
+      setStatus("Command captured. Processing…", "Sending your command to Nova AI.");
+      processCommand(command);
+    } else {
+      setStatus("No speech detected. Tap the microphone and try again.");
+    }
+  };
 
 }
 
+mic.addEventListener("click", startVoiceRecognition);
 
+window.addEventListener("error", (event) => {
+  console.error("Nova AI page error:", event.message, event.filename, event.lineno);
+  setStatus("A page script error occurred. Open the browser console for details.", "Please share the first red error from Chrome DevTools Console.");
+});
+
+$("clearRecent").addEventListener("click", () => {
+  try {
+    localStorage.removeItem(RECENT_SEARCHES_KEY);
+  } catch (error) {
+    console.warn("Could not clear recent searches:", error);
+  }
+  renderRecentSearches();
+});
+
+renderRecentSearches();
+
+$("commandForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  processCommand(typedCommand.value);
+});
+
+$("open").addEventListener("click", () => {
+  const url = "https://mail.google.com/mail/u/0/?" + new URLSearchParams({
+    view: "cm",
+    fs: "1",
+    to: recipient.dataset.email || "",
+    su: subject.value,
+    body: body.value
+  });
+  const popup = window.open(url, "_blank");
+  if (!popup) setStatus("Please allow pop-ups for this site to open Gmail.");
+});
+
+$("regen").addEventListener("click", () => {
+  setStatus("You can edit the draft above, then open it in Gmail.");
+});
 </script>
-
-
 </body>
-
 </html>
